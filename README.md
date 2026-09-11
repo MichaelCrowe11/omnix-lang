@@ -1,243 +1,141 @@
-# OMNIX Language Support for Visual Studio Code
+# OMNIX
 
-[![Version](https://img.shields.io/visual-studio-marketplace/v/omnix-lang.omnix-lang)](https://marketplace.visualstudio.com/items?itemName=omnix-lang.omnix-lang)
-[![Downloads](https://img.shields.io/visual-studio-marketplace/d/omnix-lang.omnix-lang)](https://marketplace.visualstudio.com/items?itemName=omnix-lang.omnix-lang)
-[![Rating](https://img.shields.io/visual-studio-marketplace/r/omnix-lang.omnix-lang)](https://marketplace.visualstudio.com/items?itemName=omnix-lang.omnix-lang)
+OMNIX is a sketch of a programming language for distributed programs with consensus operators, for people exploring language design: a syntax, a VS Code grammar, and a small JavaScript interpreter that runs functions, variables, conditionals, and loops.
 
-**OMNIX Programming Language - The Distributed Systems Language**
+## Status
 
-*Planet-Scale Computing Made Simple.*
+`experimental`. What does not work today: the Rust compiler crate (`compiler/`) does not compile (43 errors, starting with a `logos` API change), so the `omnix` binary, the Rust runtime, and the Rust test suite cannot be built or run; the Rust runtime also needs `protoc` on the machine. The JavaScript interpreter rejects eight of the ten example programs in `examples/`. Its consensus operators do not talk to any other node; they log the operation and return "accepted" every time. The Node CLI's `run` command does not run programs; it finds `println("...")` strings with a regular expression and prints them. The Python package installs but its lexer and parser return empty placeholders and its two console scripts point at modules that do not exist. The last CI run on `master` (2026-07-25) failed.
 
-This extension provides comprehensive language support for OMNIX, a programming language built from the ground up for distributed computing, blockchain systems, and planetary-scale applications.
+## Install and first run
 
-## 🎨 Extension Features
+We ran this on 2026-09-10 on macOS with Node v26.5.0, Python 3.13.14, and cargo 1.92.0.
 
-### Syntax Highlighting
-- Full syntax highlighting for `.omx` and `.omnix` files
-- Support for consensus operators (`<!>`, `<?>`, `<#>`, `<@>`)
-- Keyword highlighting for distributed constructs
-- String interpolation and escape sequences
-- Annotation/decorator highlighting
-
-### IntelliSense
-- Auto-completion for keywords, types, and consensus algorithms
-- Hover documentation for OMNIX language constructs
-- Signature help for functions and services
-
-### Code Snippets
-- Quick snippets for common patterns:
-  - Node and cluster definitions
-  - Consensus proposals
-  - Event handlers
-  - Cross-chain contracts
-  - Data pipelines
-
-### Editor Commands
-- **Compile**: `OMNIX: Compile Current File`
-- **Run**: `OMNIX: Run Current File`
-- **Format**: `OMNIX: Format Document`
-
-## 🌐 Language Features
-
-- **Native Consensus Protocols**: Built-in blockchain, PBFT, and Raft consensus
-- **Automatic Distribution**: Geographic distribution and load balancing
-- **Cross-Chain Interoperability**: Connect multiple blockchain networks
-- **Byzantine Fault Tolerance**: Resilient to malicious actors
-- **Edge-to-Cloud Orchestration**: Seamless deployment across infrastructure
-- **Zero-Downtime Deployments**: Rolling updates and blue-green deployments
-
-## 🚀 Quick Start
-
-```omnix
-// Distributed consensus with automatic failover
-consensus cluster UserService {
-    replicas: 5
-    consensus: PBFT
-    zones: ["us-east", "eu-west", "asia-pacific"]
-    
-    service handle_request(req: UserRequest) -> Response {
-        // Automatically distributed across replicas
-        user = database.get_user(req.user_id)
-        
-        // Cross-chain verification
-        verified = blockchain.verify {
-            chain: "ethereum"
-            contract: user.wallet_address
-        }
-        
-        return Response { user, verified }
-    }
-}
-
-// Cross-chain smart contract deployment
-@cross_chain(["ethereum", "polygon", "arbitrum"])
-contract TokenBridge {
-    function transfer(
-        from_chain: ChainId,
-        to_chain: ChainId,
-        amount: TokenAmount
-    ) {
-        // Automatic atomic cross-chain transfer
-        lock_tokens(from_chain, amount)
-        mint_tokens(to_chain, amount)
-        emit CrossChainTransfer(from_chain, to_chain, amount)
-    }
-}
-
-// Distributed data processing pipeline
-pipeline DataProcessor {
-    input: KafkaStream<RawData>
-    
-    stage preprocess {
-        parallel workers: auto_scale(load)
-        process(data) => clean_and_validate(data)
-    }
-    
-    stage ml_inference {
-        gpu_workers: 4
-        model: load_model("data_classifier")
-        process(data) => model.predict(data)
-    }
-    
-    output: DatabaseSink<ProcessedData>
-}
-```
-
-## 📦 Installation
-
-### Extension Installation
-1. Open VS Code
-2. Press `Ctrl+P` / `Cmd+P` to open Quick Open
-3. Type `ext install omnix-lang.omnix-lang`
-4. Press Enter
-
-### Compiler Installation
-```bash
-# Install OMNIX compiler
-npm install -g @omnix-lang/cli
-
-# Or using cargo
-cargo install omnix-lang
-
-# Or download binary
-curl -sSL https://get.omnixlang.org | sh
-```
-
-## 🏗️ Project Structure
-
-```
-omnix-lang/
-├── compiler/           # OMNIX compiler and optimizer
-├── runtime/           # Distributed runtime system
-├── consensus/         # Consensus algorithm implementations
-├── blockchain/        # Blockchain integration layer
-├── networking/        # P2P networking and protocols
-├── deployment/        # Infrastructure deployment tools
-├── examples/          # Example distributed applications
-├── docs/              # Documentation
-└── tools/             # Development and debugging tools
-```
-
-## 🔧 Building from Source
+The JavaScript interpreter needs nothing installed beyond Node:
 
 ```bash
-git clone https://github.com/omnix-lang/omnix
-cd omnix
-cargo build --release
-
-# Run distributed tests
-cargo test --features distributed
-
-# Build with blockchain support
-cargo build --features blockchain --release
+git clone https://github.com/MichaelCrowe11/omnix-lang.git
+cd omnix-lang
+node compiler/src/omnix.js compiler/test.omx
 ```
 
-## 🌟 Use Cases
+Output:
 
-### Blockchain Applications
-- Cross-chain DEX protocols
-- Multi-chain NFT marketplaces
-- Distributed autonomous organizations (DAOs)
-- Layer 2 scaling solutions
+```
+[Lexer] Tokenizing source...
+[Parser] Building AST...
+[Interpreter] Executing program...
+──────────────────────────────────────────────────
+Hello from OMNIX Compiler!
+Testing basic features...
+Variables initialized
+x is greater than 40
+Counter value:
+0
+Counter value:
+1
+Counter value:
+2
+Testing consensus simulation...
+──────────────────────────────────────────────────
+[Interpreter] Execution completed
+```
 
-### Distributed Systems
-- Microservices orchestration
-- Global content delivery networks
-- Distributed databases
-- Real-time analytics platforms
+The one example under `examples/` that the interpreter accepts:
 
-### Edge Computing
-- IoT device coordination
-- Edge AI inference
-- Distributed caching
-- Content personalization
+```bash
+node compiler/src/omnix.js examples/test_distributed.omx
+```
 
-## 🔗 Integrations
+```
+[Lexer] Tokenizing source...
+[Parser] Building AST...
+[Interpreter] Executing program...
+──────────────────────────────────────────────────
+Testing distributed OMNIX features...
+[Consensus] Operation: PROPOSE
+  Value: 42
+  Options: {"validators":3,"timeout":2000}
+Consensus result: ConsensusResult { value: 42, _accepted: true }
+[Consensus] Operation: QUERY
+  Value: "ethereum"
+  Options: {"chain":"ethereum","timeout":1000}
+Chain verification: ConsensusResult { value: 'ethereum', _accepted: true }
+──────────────────────────────────────────────────
+[Interpreter] Execution completed
 
-### Blockchain Networks
-- Ethereum, Polygon, Arbitrum, Optimism
-- Solana, Avalanche, Cosmos
-- Bitcoin Lightning Network
-- Polkadot parachains
+[Consensus Log]
+  1. PROPOSE at 2026-09-11T04:10:27.740Z
+     Value: 42
+  2. QUERY at 2026-09-11T04:10:27.740Z
+     Value: "ethereum"
+```
 
-### Cloud Platforms
-- AWS, Google Cloud, Azure
-- Kubernetes, Docker Swarm
-- Terraform, Pulumi
-- CDN providers (Cloudflare, Fastly)
+The "consensus" lines above come from `evaluateConsensusExpression` in `compiler/src/interpreter.js`, which carries the comment "Simulate consensus result (always succeeds for now)". Nothing is proposed to any other process.
 
-## 📚 Documentation
+The other examples, run the same way, stop at the parser:
 
-- [Getting Started](./docs/getting-started.md)
-- [Consensus Algorithms](./docs/consensus.md)
-- [Blockchain Integration](./docs/blockchain.md)
-- [Deployment Guide](./docs/deployment.md)
-- [API Reference](./docs/api/README.md)
+```
+examples/blockchain_consensus.omx:  Compilation Error: Unexpected token TYPE at line 18
+examples/counter_cluster.omx:       Compilation Error: Expected LBRACE but got IDENTIFIER at line 18
+examples/counter_cluster_mvp.omx:   Compilation Error: Expected LBRACE but got IDENTIFIER at line 18
+examples/cross_chain_dex.omx:       Compilation Error: Expected IDENTIFIER but got KEYWORD at line 4
+examples/distributed_kv_store.omx:  Compilation Error: Expected LBRACE but got KEYWORD at line 14
+examples/distributed_pipeline.omx:  Compilation Error: Unexpected token RPAREN at top level
+examples/simple_cross_chain.omx:    Compilation Error: Unexpected token KEYWORD at line 13
+examples/simple_pipeline.omx:       Compilation Error: Unexpected token KEYWORD at line 12
+```
 
-## 🤝 Contributing
+Python package, from a fresh virtual environment:
 
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e .
+omnix --help
+```
 
-## 📄 License
+```
+Successfully installed omnix-lang-0.1.0
+ModuleNotFoundError: No module named 'omnix.cli'
+```
 
-Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for details.
+`python -c "from omnix import OmnixLexer; print(OmnixLexer().tokenize(open('examples/counter_cluster_mvp.omx').read()))"` prints `[]`. Both `python/omnix/lexer.py` and `python/omnix/parser.py` say "Basic implementation placeholder" in the body.
 
-## ⚙️ Extension Settings
+Rust:
 
-This extension contributes the following settings:
+```bash
+cargo build -p omnix-compiler
+cargo build --workspace
+```
 
-- `omnix.enableAutoCompletion`: Enable/disable auto-completion
-- `omnix.enableLinting`: Enable/disable linting
-- `omnix.compilerPath`: Path to OMNIX compiler executable
+```
+error: could not compile `omnix-compiler` (lib) due to 43 previous errors; 1 warning emitted
+error: failed to run custom build command for `raft-proto v0.7.0`
+  No suitable `protoc` (>= 3.1.0) found in PATH
+```
 
-## 🔧 Requirements
+The first of the 43 errors is `Since 0.13 Logos no longer requires the #[error] variant.` The two stub crates, `omnix-consensus` and `omnix-networking`, do build; each contains one function that prints a line.
 
-- Visual Studio Code 1.74.0 or higher
-- OMNIX compiler (optional, for compilation features)
+Steps we did not run: the VS Code extension (`out/extension.js`), the Rust tests (they cannot compile), `tests/integration_test.rs` (three-node Raft; needs the runtime), the Docker three-node demo (`docker-compose.yml`, `demo.sh`, `test_demo.sh`), the `omnix-orchestrator/` Node project (needs `npm install`), the Node CLI `init`, `repl`, `compile`, `deploy`, `test`, `fmt`, and `doc` commands, and the mdBook under `docs/book/`.
 
-## 🐛 Known Issues
+## What runs today
 
-- Compiler integration requires separate OMNIX compiler installation
-- Advanced type checking pending Language Server Protocol implementation
+- `compiler/src/lexer.js`, `parser.js`, `interpreter.js`, `omnix.js`: a tree-walking interpreter. From the two programs it accepts: `function` definitions and calls, `let`, assignment, integer and float and string literals, arithmetic and comparison, `if` / `else`, `while`, `return`, `println`, and the consensus expressions `value <!> { ... }` and `value <@> { ... }`, which are logged and always return an accepted result. `omnix.js` also has a `repl()` method we did not exercise. There are no automated tests for the JavaScript code.
+- `cli/omnix-cli.js`: `help` and `version` print (version 0.2.0). `run` prints the string arguments of `println` calls it finds by regular expression; it does not invoke the interpreter.
+- `syntaxes/omnix.tmLanguage.json`, `snippets/omnix.json`, `language-configuration.json`, `out/extension.js`: the VS Code extension. The Marketplace gallery API reports an extension `omnix-lang.omnix-lang` named "OMNIX Language Support", last updated 2025-09-10. We did not install it.
+- `python/omnix/`: installs as `omnix-lang` 0.1.0 and imports. `OmnixLexer.tokenize` returns `[]`, `OmnixParser.parse` returns `{"type": "program", "body": []}`, and `OmnixCompiler` shells out to an `omnix` executable that this repository cannot currently build.
+- `consensus/` and `networking/`: Rust crates whose `lib.rs` each hold one `init()` that prints a line. Their own doc comments call them stubs.
+- Rust sources that exist but cannot be built today: `compiler/` (lexer, Pratt parser, AST, 12 tests across `lexer.rs`, `pratt.rs`, and `tests/parse_tests.rs`), `runtime/` (a Raft state machine labelled "Simplified Raft consensus for OMNIX MVP", CRDT helpers with 2 tests, an `axum` HTTP API with `/value`, `/increment`, `/decrement`, `/set`, `/health`, `/metrics`, and a `libp2p` network layer), and `src/main.rs` (the `omnix` binary with `compile`, `run`, `init`, `check`).
 
-## 📝 Release Notes
+## Roadmap
 
-See [CHANGELOG.md](CHANGELOG.md) for detailed release notes.
+Not built. `ROADMAP.md` lists a Pratt parser, a type checker, error recovery, and later phases. Anything there that is not in the list above does not exist. Before any of it, the Rust compiler crate has to compile again and the JavaScript parser has to accept the language the examples are written in.
 
-## 🔗 Links
+## Limits
 
-- Website: https://omnixlang.org
-- Documentation: https://docs.omnixlang.org
-- GitHub: https://github.com/omnix-lang/omnix
-- Discord: https://discord.gg/omnixlang
-- Twitter: [@omnixlang](https://twitter.com/omnixlang)
+This is not a distributed system and no consensus takes place anywhere in the code that runs. The words "Byzantine fault tolerant", "blockchain", "cross-chain", and "planet-scale" appear in the examples and in older documents in this repository; none of them names something implemented here. The Rust Raft is a simplified single-process state machine by its own description and has not been run, let alone tested against partitions or faulty nodes. No security review has been done; do not expose the HTTP API or the orchestrator on a network. `omnix-orchestrator/licensing/license-manager.js` defines paid tiers (0, 299, and 999 per month, listed in code) and validates a license key by reading one letter out of it, with the comment "In production, would validate against license server"; it is a placeholder and nothing is for sale from this repository. `server/node_modules/` (393 files) is committed. The older README's links to `docs/getting-started.md`, `docs/consensus.md`, `docs/blockchain.md`, `docs/deployment.md`, `docs/api/README.md`, and `CONTRIBUTING.md` point at files that do not exist. `omnixlang.org` and `get.omnixlang.org` did not answer on 2026-09-10. `cargo install omnix-lang` cannot work because there is no such crate on crates.io. `npm view @omnix-lang/cli` reports 0.1.1 on the npm registry while this repository holds 0.2.0; we did not install it. The various summary and publishing documents in the repository root (`OMNIX_COMPLETE_SUMMARY.md`, `DISTRIBUTED_FEATURES_SUMMARY.md`, `PUBLISHING_GUIDE.md`, and others) describe intent and should not be read as state.
 
-## 🤝 Contributing
+## License and contact
 
-Contributions are welcome! Please see our [Contributing Guide](https://github.com/omnix-lang/omnix/blob/main/CONTRIBUTING.md) for details.
+No `LICENSE` file is present. `package.json`, `cli/package.json`, `Cargo.toml`, and `setup.py` declare Apache-2.0; `omnix-orchestrator/package.json` declares MIT. Until a license file is added, no license is granted. Contact the maker before reusing the code.
 
----
-
-*OMNIX: Connecting the world's computing resources*
-
-**Enjoy coding with OMNIX!**
+Contact: michael@crowelogic.com
